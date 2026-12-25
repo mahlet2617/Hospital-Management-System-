@@ -30,6 +30,9 @@ function createDatabase(config = {}) {
     const user = config.dbUser || "root";
     const password = config.dbPassword !== undefined ? config.dbPassword : "";
     const database = config.dbName || "amran_hospital";
+    const ssl = ["localhost", "127.0.0.1"].includes(host)
+        ? undefined
+        : { minVersion: "TLSv1.2" };
 
     const pool = mysql.createPool({
         host,
@@ -37,6 +40,7 @@ function createDatabase(config = {}) {
         user,
         password,
         database,
+        ssl,
         waitForConnections: true,
         connectionLimit: 10,
         queueLimit: 0,
@@ -105,7 +109,7 @@ function createDatabase(config = {}) {
 
     async function initSchema() {
         // Ensure database exists
-        const adminConn = await mysql.createConnection({ host, port, user, password });
+        const adminConn = await mysql.createConnection({ host, port, user, password, ssl });
         await adminConn.query(`CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
         await adminConn.end();
 
